@@ -1,82 +1,102 @@
-# Análise de E-commerce Brasileiro (Olist)
+English | [Portugues (Brasil)](README.pt-BR.md)
 
-Análise exploratória de ~100 mil pedidos de um marketplace brasileiro, com foco em **atraso de entrega e satisfação do cliente**.
+# Brazilian E-commerce Analysis (Olist)
 
-## Problema de negócio
+Exploratory analysis of ~100k orders from a Brazilian marketplace, focused on **delivery delays and customer satisfaction**.
 
-Quais fatores influenciam o atraso de entrega e a satisfação do cliente em um marketplace?
+## Business problem
 
-## Dados
+Which factors drive delivery delays and customer satisfaction in a marketplace?
 
-[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle): pedidos de 2016 a 2018, em 9 tabelas (pedidos, clientes, itens, pagamentos, avaliações, produtos, vendedores, geolocalização e tradução de categorias).
+## Data
 
-Os arquivos CSV não estão no repositório. Para reproduzir, baixe-os no Kaggle e coloque em `data/raw/`.
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle): orders from 2016 to 2018, in 9 tables (orders, customers, items, payments, reviews, products, sellers, geolocation and category translation).
 
-## O que foi feito
+The CSV files are not in this repository. To reproduce, download them from Kaggle and place them in `data/raw/`.
 
-1. **Qualidade de dados:** auditoria de nulos, duplicatas e inconsistências em 9 tabelas.
-2. **Limpeza e modelagem:** tabela única com uma linha por pedido (joins entre 8 tabelas, com validação de unicidade).
-3. **KPIs e análise exploratória:** receita, ticket médio, prazo, atraso e satisfação, com 6 visualizações.
-4. **SQL (SQLite):** 3 consultas de negócio em `sql/`.
+## What was done
 
-## Qualidade de dados: principais achados
+1. **Data quality:** audit of nulls, duplicates and inconsistencies across 9 tables.
+2. **Cleaning and modeling:** a single table with one row per order (joins across 8 tables, with a uniqueness check).
+3. **KPIs and exploratory analysis:** revenue, average ticket, delivery time, delays and satisfaction, with 6 charts.
+4. **SQL (SQLite):** 3 business queries in `sql/`.
 
-- Geolocalização com cerca de 261 mil linhas duplicadas (vários pontos por CEP).
-- 814 pedidos com mais de uma avaliação (reduzidos a uma por pedido).
-- 8 pedidos "delivered" sem data de entrega.
-- Cerca de 610 produtos sem categoria (tratados como `unknown`).
+## Data quality: main findings
 
-## Principais resultados
+- Geolocation table with about 261k duplicated rows (several points per ZIP prefix).
+- 814 orders with more than one review (reduced to one per order).
+- 8 orders marked "delivered" without a delivery date.
+- About 610 products without a category (handled as `unknown`).
 
-- **Atraso:** 6,8% dos pedidos entregues chegam depois do prazo, mas o problema é desigual: Alagoas tem 21,4% de atraso, contra 4,5% em São Paulo. Os 5 piores estados são todos do Nordeste.
-- **Satisfação:** a nota média cai de 4,17 (no prazo) para 2,72 (atraso de 1 a 7 dias) e 1,70 (atraso de mais de 7 dias).
-- **Frete:** a proporção frete/preço é praticamente igual em pedidos atrasados e no prazo (medianas de 0,23 e 0,22), então o frete não explica o atraso.
-- **Vendedores:** os 10 vendedores com mais atraso respondem por uma pequena parte dos atrasos. O problema está espalhado, não concentrado.
-- **Receita:** crescimento contínuo em 2017, com pico em novembro de 2017 (Black Friday). São Paulo concentra a maior receita (cerca de 5,8 milhões de reais).
-- **Retenção:** só 3,12% dos clientes compraram mais de uma vez.
+## Key results
 
-## Recomendações
+- **Delays:** 6.8% of delivered orders arrive after the promised date, but the problem is uneven: Alagoas has 21.4% delayed orders, versus 4.5% in Sao Paulo. The 5 worst states are all in the Northeast.
+- **Satisfaction:** the average rating drops from 4.17 (on time) to 2.72 (1 to 7 days late) and 1.70 (more than 7 days late).
+- **Freight:** the freight-to-price ratio is practically the same for late and on-time orders (medians of 0.23 and 0.22), so freight does not explain delays.
+- **Sellers:** the 10 sellers with the highest delay rates account for a small share of all delays. The problem is spread out, not concentrated.
+- **Revenue:** steady growth in 2017, peaking in November 2017 (Black Friday). Sao Paulo has the highest revenue (about 5.8 million BRL).
+- **Retention:** only 3.12% of customers bought more than once.
 
-1. Revisar prazos prometidos e transportadoras no Nordeste, onde estão os maiores atrasos.
-2. Priorizar a redução de atrasos graves (mais de 7 dias), que derrubam a nota para 1,70.
-3. Avisar o cliente de forma proativa quando um atraso for inevitável.
-4. Criar ações de retenção (como cupom na segunda compra) e medir o efeito.
-5. Planejar estoque e logística para a Black Friday.
+## Recommendations
 
-## Limitações
+1. Review promised delivery dates and carriers in the Northeast, where delays are highest.
+2. Prioritize reducing severe delays (more than 7 days), which pull the rating down to 1.70.
+3. Notify customers proactively when a delay is unavoidable.
+4. Create retention actions (such as a coupon on the second purchase) and measure the effect.
+5. Plan inventory and logistics for Black Friday.
 
-- Cada pedido foi associado à categoria e ao vendedor do primeiro item.
-- O atraso pode ser da transportadora, e não do vendedor.
-- Em Python, atraso = entrega pelo menos 1 dia depois do prazo. Em SQL, qualquer entrega depois da data estimada conta, por isso as taxas diferem (6,8% e 8,0%).
+## Limitations
 
-## Visualizações
+- Each order was assigned the category and the seller of its first item.
+- A delay may come from the carrier, not the seller.
+- In Python, delay = delivered at least 1 full day after the estimated date. In SQL, any delivery after the estimated date counts, so the rates differ (6.8% and 8.0%).
 
-![Receita mensal](images/01_receita_mensal.png)
-![Top categorias](images/02_top_categorias.png)
-![Atraso por estado](images/03_atraso_por_estado.png)
-![Nota por faixa de atraso](images/04_nota_vs_atraso.png)
-![Notas e frete](images/05_notas_e_frete.png)
-![Meios de pagamento](images/06_pagamentos.png)
+## Charts
 
-## Estrutura do projeto
+![Monthly revenue](images/01_receita_mensal.png)
+
+*Revenue grew through 2017 and peaked in November 2017 (about 1.2 million BRL, Black Friday). In 2018 it stayed between 1.0 and 1.16 million BRL per month.*
+
+![Top categories](images/02_top_categorias.png)
+
+*health_beauty leads (about 1.44 million BRL), followed by watches_gifts and bed_bath_table. No single category dominates.*
+
+![Delays by state](images/03_atraso_por_estado.png)
+
+*Alagoas has 21.4% of orders delayed, against 4.5% in Sao Paulo. The five worst states are all in the Northeast.*
+
+![Rating by delay band](images/04_nota_vs_atraso.png)
+
+*Orders on time or early average 4.17 to 4.31 stars. A short delay drops the average to 2.72, and a delay above 7 days to 1.70.*
+
+![Ratings and freight](images/05_notas_e_frete.png)
+
+*59.2% of reviews are 5 stars and 9.7% are 1 star. The freight-to-price ratio is the same for late and on-time orders.*
+
+![Payment methods](images/06_pagamentos.png)
+
+*Credit card is used in about 76% of orders, followed by boleto with about 20%.*
+
+## Project structure
 
     projeto-analise-olist/
-    ├── README.md
-    ├── requirements.txt
-    ├── notebooks/01_eda_analise.ipynb
-    ├── sql/
-    ├── images/
-    └── data/        (não versionada)
+    |-- README.md            (English)
+    |-- README.pt-BR.md      (Portuguese)
+    |-- requirements.txt
+    |-- notebooks/01_eda_analise.ipynb
+    |-- sql/
+    |-- images/
+    |-- data/                (not versioned)
 
-## Como reproduzir
+## How to reproduce
 
     pip install -r requirements.txt
     jupyter notebook notebooks/01_eda_analise.ipynb
 
-## Tecnologias
+## Tech stack
 
 Python, Pandas, Matplotlib, Seaborn, SQL (SQLite), Jupyter.
 
-## Autor
+## Author
 
-Raphael Rocha Lima | [LinkedIn](https://www.linkedin.com/in/rapions) | [GitHub](https://github.com/rapions)
+Raphael Rocha Lima | [GitHub](https://github.com/rapions) | [LinkedIn](https://www.linkedin.com/in/rapions)
